@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChevronRight, Download, BookOpen, Users, ShoppingCart, Zap } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import ScrollToTop from "@/components/ScrollToTop";
+import SEOHead from "@/components/SEOHead";
 import { getApiUrl } from "@/lib/api"; // Import the API URL helper
 
 const MiloGuideHub = () => {
@@ -244,6 +245,12 @@ const MiloGuideHub = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEOHead
+        title="Milo Guide Hub - Step-by-Step Guides for Buyers & Suppliers | ritzyard"
+        description="Learn how to use Milo AI on ritzyard - step-by-step guides for buyers and suppliers covering material inquiries, RFQs, supplier onboarding, quotations and more."
+        keywords="milo guide, ritzyard guide, buyer guide, supplier guide, material inquiry steps, RFQ guide India"
+        canonicalUrl="https://ritzyard.com/milo-guide"
+      />
       <Navbar />
       <ScrollToTop />
 

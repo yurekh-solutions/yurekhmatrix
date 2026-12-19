@@ -81,7 +81,7 @@ const HelpCenter = () => {
         title="Help Center | FAQs & Support Guide - ritzyard"
         description="Get help with ritzyard platform. Find answers to FAQs, user guides, account management, ordering process, supplier verification & more. 24/7 support available."
         keywords="ritzyard help center, construction material FAQs, platform support guide, how to order materials, supplier verification help, account setup guide, procurement support India"
-        canonicalUrl="https://ritzyard.com/help"
+        canonicalUrl="https://ritzyard.com/help-center"
       />
     <div className="min-h-screen bg-[#f4f0ec]">
       <Navbar />

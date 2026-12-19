@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, ArrowLeft, Share2 } from "lucide-react";
@@ -10,6 +11,22 @@ import digitalTransformationImage from "@/assets/digital-twin.jpg";
 const BlogPost6 = () => {
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="Digital Transformation in Construction Supply Chain | ritzyard Blog"
+        description="How digital transformation is modernizing India's construction supply chain - e-procurement, real-time tracking, digital documentation and AI analytics."
+        canonicalUrl="https://ritzyard.com/blog/6"
+        ogType="article"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "Digital Transformation in Construction Supply Chain",
+          description: "E-procurement, real-time tracking, digital documentation and AI analytics in India's construction supply chain.",
+          datePublished: "2025-01-03",
+          author: { "@type": "Organization", name: "ritzyard" },
+          publisher: { "@type": "Organization", name: "ritzyard", logo: { "@type": "ImageObject", url: "https://ritzyard.com/ritzlogo.png" } },
+          mainEntityOfPage: "https://ritzyard.com/blog/6",
+        }}
+      />
       <Navbar />
 
       <div className="container mt-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">

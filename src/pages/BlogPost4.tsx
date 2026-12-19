@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, ArrowLeft, Share2 } from "lucide-react";
@@ -10,6 +11,22 @@ import qualityControlImage from "@/assets/quality-control.jpg";
 const BlogPost4 = () => {
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="Quality Control: Ensuring Material Standards on Site | ritzyard Blog"
+        description="Learn how to maintain quality control for construction materials on site - inspection checklists, IS standard testing, mill test certificates and supplier verification."
+        canonicalUrl="https://ritzyard.com/blog/4"
+        ogType="article"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "Quality Control: Ensuring Material Standards on Site",
+          description: "Inspection checklists, IS standard testing, mill test certificates and supplier verification for on-site quality control.",
+          datePublished: "2025-01-08",
+          author: { "@type": "Organization", name: "ritzyard" },
+          publisher: { "@type": "Organization", name: "ritzyard", logo: { "@type": "ImageObject", url: "https://ritzyard.com/ritzlogo.png" } },
+          mainEntityOfPage: "https://ritzyard.com/blog/4",
+        }}
+      />
       <Navbar />
 
       <div className="container mt-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Users, Building2 } from "lucide-react";
 
@@ -33,6 +33,25 @@ const FAQ = () => {
   ]
 
   const currentFAQs = activeTab === "vendors" ? vendorFAQs : builderFAQs;
+
+  // FAQPage structured data matching the visible FAQ content (both tabs)
+  useEffect(() => {
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [...vendorFAQs, ...builderFAQs].map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    };
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.setAttribute("data-faq-schema", "home");
+    script.textContent = JSON.stringify(faqSchema);
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, []);
 
   return (
     <section className="py-16 sm:py-20 bg-[#f7f5f2]">

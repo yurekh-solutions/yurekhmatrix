@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, ArrowLeft, Share2 } from "lucide-react";
@@ -10,6 +11,22 @@ import sustainableMaterialsImage from "@/assets/sustainable-materials.jpg";
 const BlogPost5 = () => {
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="Sustainable Construction Materials: A Growing Trend | ritzyard Blog"
+        description="Explore sustainable construction materials reshaping Indian building projects - green cement, recycled steel, AAC blocks and eco-friendly sourcing practices."
+        canonicalUrl="https://ritzyard.com/blog/5"
+        ogType="article"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "Sustainable Construction Materials: A Growing Trend",
+          description: "Green cement, recycled steel, AAC blocks and eco-friendly sourcing practices for sustainable construction.",
+          datePublished: "2025-01-05",
+          author: { "@type": "Organization", name: "ritzyard" },
+          publisher: { "@type": "Organization", name: "ritzyard", logo: { "@type": "ImageObject", url: "https://ritzyard.com/ritzlogo.png" } },
+          mainEntityOfPage: "https://ritzyard.com/blog/5",
+        }}
+      />
       <Navbar />
 
       <div className="container mt-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">

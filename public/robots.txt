@@ -1,26 +1,18 @@
-# ritzyard.com - Robots.txt
-# Allow all search engines to crawl
+# robots.txt for ritzyard (Buyer Portal) - https://ritzyard.com
 
 User-agent: *
 Allow: /
+
+# Private / transactional pages - do not crawl
+Disallow: /dashboard
+Disallow: /my-orders
+Disallow: /track
+Disallow: /track-inquiry
+Disallow: /chat/
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
 Disallow: /admin
 Disallow: /api/
 
-# Crawl-delay
-Crawl-delay: 0
-
-# Sitemap
 Sitemap: https://ritzyard.com/sitemap.xml
-
-# Specific instructions for major search engines
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Slurp
-Allow: /
-
-# Brand Keywords for ritzyard
-# ritzyard, ritzyard India, ritzyard procurement, construction materials

@@ -259,31 +259,37 @@ const Index = () => {
     return () => clearInterval(imageInterval);
   }, [bannerImages.length]);
 
-  // SEO structured data
+  // SEO structured data (mirrors the Organization node in index.html)
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": "https://ritzyard.com/#organization",
     "name": "ritzyard",
     "description": "AI-powered construction material procurement platform",
-    "url": "https://ritzyard.ai",
-    "logo": "https://ritzyard.ai/logo.png",
+    "url": "https://ritzyard.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://ritzyard.com/ritzlogo.png"
+    },
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": "+91-9559262525",
       "contactType": "customer service",
-      "availableLanguage": "English"
+      "email": "support@ritzyard.ai",
+      "availableLanguage": ["English", "Hindi"]
     },
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "01 RR DM Road Vakola Bridge",
-      "addressLocality": "Santacruz",
-      "addressRegion": "Mumbai",
+      "streetAddress": "01 RR DM Road, Vakola Bridge, Santacruz",
+      "addressLocality": "Mumbai",
+      "addressRegion": "Maharashtra",
       "postalCode": "400055",
       "addressCountry": "IN"
     },
     "sameAs": [
       "https://linkedin.com/company/ritzyard",
-      "https://twitter.com/ritzyard"
+      "https://twitter.com/ritzyard",
+      "https://www.facebook.com/ritzyard"
     ]
   };
 

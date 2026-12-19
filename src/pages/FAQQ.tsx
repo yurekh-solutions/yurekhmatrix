@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -119,8 +120,27 @@ const FAQs = () => {
     setOpenFAQ(openFAQ === id ? null : id);
   };
 
+  const faqStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqCategories.flatMap((category) =>
+      category.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      }))
+    ),
+  };
+
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="Frequently Asked Questions (FAQs) | ritzyard"
+        description="Answers to common questions about ritzyard - account setup, ordering construction materials, supplier verification, payments, delivery and platform pricing."
+        keywords="ritzyard faqs, construction material procurement help, supplier verification, bulk order payment, material delivery India"
+        canonicalUrl="https://ritzyard.com/faqs"
+        structuredData={faqStructuredData}
+      />
       <Navbar />
 
       <div className="container mt-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">

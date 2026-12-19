@@ -259,6 +259,7 @@ const ProductDetail = () => {
       <ProductSchema
         name={product.name}
         description={product.description}
+        image={product.image?.startsWith("http") ? product.image : `${window.location.origin}${product.image}`}
         category={product.category}
         sku={product.id}
       />

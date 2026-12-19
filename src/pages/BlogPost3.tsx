@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, ArrowLeft, Share2 } from "lucide-react";
@@ -10,6 +11,22 @@ import costOptimizationImage from "@/assets/rate-management.jpg";
 const BlogPost3 = () => {
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="How to Reduce Material Costs in Large Construction Projects | ritzyard Blog"
+        description="Practical strategies to cut construction material costs on large projects - bulk procurement, smarter supplier negotiation, waste reduction and AI-driven price insights."
+        canonicalUrl="https://ritzyard.com/blog/3"
+        ogType="article"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "How to Reduce Material Costs in Large Construction Projects",
+          description: "Bulk procurement, supplier negotiation, waste reduction and AI-driven price insights to cut material costs.",
+          datePublished: "2025-01-10",
+          author: { "@type": "Organization", name: "ritzyard" },
+          publisher: { "@type": "Organization", name: "ritzyard", logo: { "@type": "ImageObject", url: "https://ritzyard.com/ritzlogo.png" } },
+          mainEntityOfPage: "https://ritzyard.com/blog/3",
+        }}
+      />
       <Navbar />
 
       <div className="container mt-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">

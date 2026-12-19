@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, ArrowLeft, Share2 } from "lucide-react";
@@ -10,6 +11,22 @@ import tmtBarsImage from "@/assets/ms-tmt-bars.jpg";
 const BlogPost2 = () => {
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="Understanding TMT Steel Grades: A Complete Guide | ritzyard Blog"
+        description="A complete guide to TMT steel grades (Fe 415, Fe 500, Fe 500D, Fe 550) - meaning, strength, ductility, IS 1786 standards and how to choose the right grade for your project."
+        canonicalUrl="https://ritzyard.com/blog/2"
+        ogType="article"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "Understanding TMT Steel Grades: A Complete Guide",
+          description: "Meaning, strength, ductility and IS 1786 standards for TMT steel grades Fe 415, Fe 500, Fe 500D and Fe 550.",
+          datePublished: "2025-01-12",
+          author: { "@type": "Organization", name: "ritzyard" },
+          publisher: { "@type": "Organization", name: "ritzyard", logo: { "@type": "ImageObject", url: "https://ritzyard.com/ritzlogo.png" } },
+          mainEntityOfPage: "https://ritzyard.com/blog/2",
+        }}
+      />
       <Navbar />
 
       <div className="container mt-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">

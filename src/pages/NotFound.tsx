@@ -2,6 +2,7 @@ import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, ArrowLeft } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,6 +13,7 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen glass-bg flex items-center justify-center px-4">
+      <SEOHead title="Page Not Found (404) | ritzyard" description="The page you are looking for does not exist on ritzyard." noindex />
       <div className="text-center max-w-md">
         <div className="glass-card p-8 md:p-12">
           <h1 className="text-6xl md:text-8xl font-bold text-gradient mb-4">404</h1>

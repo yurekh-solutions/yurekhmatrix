@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, ArrowLeft, Share2 } from "lucide-react";
@@ -10,6 +11,22 @@ import aiProcurementImage from "@/assets/ai-procurement-dashboard.jpg";
 const BlogPost1 = () => {
   return (
     <div className="min-h-screen bg-[#f4f0ec]">
+      <SEOHead
+        title="The Future of AI in Construction Material Procurement | ritzyard Blog"
+        description="Discover how artificial intelligence is transforming construction material procurement in India - from demand forecasting to instant supplier quotes and smarter sourcing."
+        canonicalUrl="https://ritzyard.com/blog/1"
+        ogType="article"
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: "The Future of AI in Construction Material Procurement",
+          description: "How AI is transforming construction material procurement in India - demand forecasting, instant supplier quotes and smarter sourcing.",
+          datePublished: "2025-01-15",
+          author: { "@type": "Organization", name: "ritzyard" },
+          publisher: { "@type": "Organization", name: "ritzyard", logo: { "@type": "ImageObject", url: "https://ritzyard.com/ritzlogo.png" } },
+          mainEntityOfPage: "https://ritzyard.com/blog/1",
+        }}
+      />
       <Navbar />
 
       <div className="container mt-10  mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16">
