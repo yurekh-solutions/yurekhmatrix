@@ -27,7 +27,10 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // Strip console.* and debugger from production bundles so nothing leaks to the browser console
+  esbuild: mode === "production" ? { drop: ["console", "debugger"] } : undefined,
   build: {
+    sourcemap: false,
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
