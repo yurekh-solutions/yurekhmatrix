@@ -25,13 +25,28 @@ const getApiUrl = (): string => {
 
 const API_BASE_URL = getApiUrl();
 
-export const waitForApiReady = async (): Promise<boolean> => {
+// Captured before any global patch so the readiness probe can never re-enter it.
+const rawFetch: typeof fetch =
+  typeof window !== 'undefined' ? window.fetch.bind(window) : (input, init) => fetch(input, init);
+
+const isLoopbackHost = (hostname: string): boolean =>
+  hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '[::1]';
+
+const hostOf = (url: string): string => {
+  try {
+    return new URL(url, typeof window !== 'undefined' ? window.location.href : 'http://localhost').hostname;
+  } catch {
+    return '';
+  }
+};
+
+export const waitForApiReady = async (apiUrl: string = API_BASE_URL): Promise<boolean> => {
   const deadline = Date.now() + 60000;
   while (true) {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return false;
     try {
-      const response = await fetch(`${API_BASE_URL}/health`, {
+      const response = await rawFetch(`${apiUrl}/health`, {
         cache: 'no-store',
         signal: AbortSignal.timeout(Math.min(10000, remaining)),
       });
@@ -45,6 +60,85 @@ export const waitForApiReady = async (): Promise<boolean> => {
     }
     await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.min(2000, deadline - Date.now()))));
   }
+};
+
+/**
+ * One shared readiness wait per backend base URL so the several requests a page
+ * fires on mount queue behind a single wake-up probe instead of failing at once.
+ */
+const readyGates = new Map<string, { pending: Promise<boolean> | null; readyUntil: number }>();
+
+export const ensureApiReady = (apiUrl: string = API_BASE_URL): Promise<boolean> => {
+  // A locally running backend never sleeps; waiting would only stall development.
+  if (isLoopbackHost(hostOf(apiUrl))) return Promise.resolve(true);
+  const gate = readyGates.get(apiUrl) || { pending: null, readyUntil: 0 };
+  readyGates.set(apiUrl, gate);
+  if (Date.now() < gate.readyUntil) return Promise.resolve(true);
+  if (!gate.pending) {
+    gate.pending = waitForApiReady(apiUrl).then((ready) => {
+      gate.pending = null;
+      if (ready) gate.readyUntil = Date.now() + 20000;
+      return ready;
+    });
+  }
+  return gate.pending;
+};
+
+const forgetApiReady = (apiUrl: string): void => {
+  const gate = readyGates.get(apiUrl);
+  if (gate) gate.readyUntil = 0;
+};
+
+const API_SEGMENT = '/api/';
+
+// Only the hosted Render backend sleeps; third-party /api/ calls pass through untouched.
+const isColdStartProneHost = (hostname: string): boolean =>
+  !isLoopbackHost(hostname) && hostname.endsWith('.onrender.com');
+
+const apiBaseFromUrl = (url: string): string | null => {
+  const index = url.indexOf(API_SEGMENT);
+  if (index === -1) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(url, typeof window !== 'undefined' ? window.location.href : undefined);
+  } catch {
+    return null;
+  }
+  if (!isColdStartProneHost(parsed.hostname)) return null;
+  return `${parsed.protocol}//${parsed.host}${url.slice(index, index + API_SEGMENT.length - 1)}`;
+};
+
+/**
+ * Queue every backend call behind one shared wake-up probe.
+ * Render's edge answers a sleeping instance without CORS headers, so a request
+ * fired during cold start surfaces as a CORS / "Failed to fetch" error even
+ * though the API itself is configured correctly.
+ */
+export const installApiReadinessGate = (): void => {
+  if (typeof window === 'undefined' || (window as any).__ritzyardApiReadyGate) return;
+  (window as any).__ritzyardApiReadyGate = true;
+  const nativeFetch = rawFetch;
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const url =
+      typeof input === 'string' ? input
+        : input instanceof URL ? input.href
+          : (input as Request).url;
+    const base = apiBaseFromUrl(url);
+    if (!base) return nativeFetch(input as RequestInfo, init);
+    await ensureApiReady(base);
+    try {
+      return await nativeFetch(input as RequestInfo, init);
+    } catch (error) {
+      // Readiness can go stale if the instance sleeps mid-session; read-only
+      // requests are safe to run once more after a fresh wake-up.
+      const method = (init?.method || (input as Request).method || 'GET').toUpperCase();
+      const aborted = error instanceof DOMException && error.name === 'AbortError';
+      if (aborted || method !== 'GET' || init?.body) throw error;
+      forgetApiReady(base);
+      await ensureApiReady(base);
+      return nativeFetch(input as RequestInfo, init);
+    }
+  };
 };
 
 export const requestUnits = ['MT', 'kg', 'g', 'units', 'pcs', 'bars', 'bags', 'boxes', 'sheets', 'rolls', 'bundles', 'm', 'ft', 'sq ft', 'sq m', 'm³', 'L'];
