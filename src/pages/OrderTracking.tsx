@@ -7,14 +7,17 @@ import { Package, Truck, CheckCircle, Clock, MapPin, Phone, Mail, ArrowLeft } fr
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+import type { BuyerOrderLine } from '@/lib/api';
+
 interface Order {
   _id: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   productName: string;
-  quantity: number;
-  unit: string;
+  quantity?: number;
+  unit?: string;
+  lines?: BuyerOrderLine[];
   totalAmount: number;
   status: string;
   paymentStatus: string;
@@ -199,14 +202,21 @@ export default function OrderTracking() {
               Product Details
             </h3>
             <div className="space-y-3">
-              <div>
-                <p className="text-sm text-gray-600">Product</p>
-                <p className="font-semibold text-gray-900">{order.productName}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Quantity</p>
-                <p className="font-semibold text-gray-900">{order.quantity} {order.unit}</p>
-              </div>
+              {order.lines?.length ? (
+                <ul className="space-y-3">
+                  {order.lines.map((line, index) => (
+                    <li key={index}>
+                      <p className="font-semibold text-gray-900">{line.productName}{line.sku && ` (${line.sku})`}</p>
+                      <p className="text-sm text-gray-600">Ordered: {line.orderedQuantity} {line.unit} · Shipped: {line.shippedQuantity} {line.unit}{line.cancelledQuantity > 0 && ` · Canceled: ${line.cancelledQuantity} ${line.unit}`}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  <div><p className="text-sm text-gray-600">Product</p><p className="font-semibold text-gray-900">{order.productName}</p></div>
+                  <div><p className="text-sm text-gray-600">Quantity</p><p className="font-semibold text-gray-900">{order.quantity} {order.unit}</p></div>
+                </>
+              )}
               <div>
                 <p className="text-sm text-gray-600">Total Amount</p>
                 <p className="font-semibold text-gray-900">₹{order.totalAmount.toLocaleString()}</p>

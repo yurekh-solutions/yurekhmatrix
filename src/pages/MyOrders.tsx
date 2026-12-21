@@ -7,12 +7,15 @@ import { Package, Clock, Truck, CheckCircle, XCircle, Eye } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
+import type { BuyerOrderLine } from '@/lib/api';
+
 interface Order {
   _id: string;
   customerName: string;
   productName: string;
-  quantity: number;
-  unit: string;
+  quantity?: number;
+  unit?: string;
+  lines?: BuyerOrderLine[];
   totalAmount: number;
   status: string;
   paymentStatus: string;
@@ -235,12 +238,20 @@ export default function MyOrders() {
                       </div>
 
                       <div className="space-y-2 text-sm">
-                        <p className="text-gray-700">
-                          <span className="font-semibold">Product:</span> {order.productName}
-                        </p>
-                        <p className="text-gray-700">
-                          <span className="font-semibold">Quantity:</span> {order.quantity} {order.unit}
-                        </p>
+                        {order.lines?.length ? (
+                          <ul className="space-y-1 text-gray-700">
+                            {order.lines.map((line, index) => (
+                              <li key={index}>
+                                <span className="font-semibold">{line.productName}{line.sku && ` (${line.sku})`}:</span> {line.orderedQuantity} {line.unit}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <>
+                            <p className="text-gray-700"><span className="font-semibold">Product:</span> {order.productName}</p>
+                            <p className="text-gray-700"><span className="font-semibold">Quantity:</span> {order.quantity} {order.unit}</p>
+                          </>
+                        )}
                         <p className="text-gray-700">
                           <span className="font-semibold">Amount:</span> ₹{order.totalAmount.toLocaleString()}
                         </p>
