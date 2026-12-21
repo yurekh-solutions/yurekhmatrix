@@ -23,7 +23,6 @@ const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
-  const [devResetLink, setDevResetLink] = useState<string | null>(null);
 
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
 
@@ -50,18 +49,14 @@ const ForgotPassword = () => {
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data.success === true) {
         setEmailSent(true);
-        // Dev mode: backend returns the reset link directly (SMTP not configured)
-        if (data.devResetLink) {
-          setDevResetLink(data.devResetLink);
-        }
         toast({
           title: 'Check Your Email',
-          description: 'If an account exists, a reset link has been sent',
+          description: 'If this email belongs to an account with a password, check your inbox for a reset link.',
         });
       } else {
-        throw new Error(data.message || 'Failed to send reset email');
+        throw new Error('Password reset email is temporarily unavailable. Please try again shortly.');
       }
     } catch (error: any) {
       toast({
@@ -170,8 +165,8 @@ const ForgotPassword = () => {
                 <div>
                   <h3 className="text-lg font-bold text-foreground mb-2">Check Your Email</h3>
                   <p className="text-sm text-muted-foreground">
-                    If an account exists for <strong className="text-foreground">{email}</strong>,
-                    we've sent a password reset link.
+                    If this email belongs to an account with a password, look for a reset link at
+                    {' '}<strong className="text-foreground">{email}</strong>. If you signed up with Google, use Google to sign in.
                   </p>
                 </div>
 
@@ -181,25 +176,6 @@ const ForgotPassword = () => {
                     spam folder or try again.
                   </p>
                 </div>
-
-                {devResetLink && (
-                  <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 backdrop-blur-sm text-left">
-                    <p className="text-xs font-semibold text-blue-900 mb-2">Dev Mode: Email not configured</p>
-                    <p className="text-[11px] text-blue-800 mb-2">Click below to test the reset flow:</p>
-                    <a
-                      href={devResetLink}
-                      className="block break-all text-[11px] text-blue-700 underline hover:text-blue-900 bg-white border border-blue-200 rounded p-2 mb-2"
-                    >
-                      {devResetLink}
-                    </a>
-                    <Button
-                      onClick={() => navigate(devResetLink.replace(/^https?:\/\/[^/]+/, ''))}
-                      className="w-full h-9 text-xs bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                      Open Reset Page
-                    </Button>
-                  </div>
-                )}
 
                 <Button
                   onClick={() => navigate('/login')}
