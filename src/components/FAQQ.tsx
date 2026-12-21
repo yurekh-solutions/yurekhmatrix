@@ -7,7 +7,7 @@ const FAQ = () => {
   const [activeTab, setActiveTab] = useState<"vendors" | "builders">("vendors");
 
   const vendorFAQs = [
-    { question: "Why should we pay subscription fees when other platforms are free?", answer: "Our paid model ensures premium services including dedicated logistics management, secure escrow protection, and verified builder matching, while free platforms often lack these essential risk mitigation features." },
+    { question: "What should I confirm before placing an order?", answer: "Confirm the quoted price, material specifications, delivery terms, and any applicable charges with the team before you proceed." },
     { question: "How do we know local builders are qualified and financially stable?", answer: "We implement comprehensive verification processes during builder onboarding, including documentation checks, creditworthiness assessment, and performance tracking to ensure only qualified builders access our platform." },
     { question: "What if builders don't pay or there are payment disputes?", answer: "Our integrated escrow services protect every transaction, holding payments securely until delivery confirmation, eliminating payment risks that plague direct vendor-builder relationships." },
     { question: "Why can't we just find builders through existing networks?", answer: "Our platform provides access to pre-qualified builders across multiple markets simultaneously, with detailed needs assessment and matching algorithms that traditional networking cannot scale." },

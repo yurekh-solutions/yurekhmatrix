@@ -148,6 +148,10 @@ const Blogs = () => {
         </div>
       </div>
 
+      <section className="container mx-auto px-4 py-8">
+        <h2 className="mb-3 text-xl font-semibold">Put your procurement checklist to work</h2>
+        <p>If you have a bill of quantities, browse <Link className="underline" to="/products/mild-steel">mild steel for structural work</Link> or <Link className="underline" to="/products/construction-materials">bulk construction materials</Link> before requesting a quote.</p>
+      </section>
       <Footer />
     </div>
     </>

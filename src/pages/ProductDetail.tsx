@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { canonicalProductId, procurementCategories } from "@/data/procurementCategories";
+import { requestUnits, submitRFQ, validRequestQuantity } from "@/lib/api";
+import { isPrerender, recordAcceptedLead } from "@/lib/leadEvents";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -46,7 +49,7 @@ import ProductSchema from "@/components/ProductSchema";
 const getApiUrl = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
   if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
-    return 'https://backendmatrix-9q18.onrender.com/api';
+    return 'https://backendmatrix-ritzyard.onrender.com/api';
   }
   return 'http://localhost:5000/api';
 };
@@ -55,18 +58,26 @@ const API_URL = getApiUrl();
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = products.find((p) => p.id === id);
+  const { search, hash } = useLocation();
+  const canonicalId = canonicalProductId(id || "");
+  const product = products.find((p) => p.id === canonicalId);
+  const procurementCategory = procurementCategories.find((item) => item.category === product?.category);
 
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedGrade, setSelectedGrade] = useState("");
-  const [quantity, setQuantity] = useState(1);
+  const [quantityInput, setQuantity] = useState('1');
+  const [unit, setUnit] = useState('MT');
+  const quantity = Number(quantityInput);
+  const validQuantity = validRequestQuantity(quantity);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [showRFQModal, setShowRFQModal] = useState(false);
+  const [quickSubmitting, setQuickSubmitting] = useState(false);
   const [rfqData, setRfqData] = useState({
     name: "",
     email: "",
     phone: "",
     company: "",
+    location: "",
   });
   const rfqSectionRef = useRef<HTMLDivElement>(null);
 
@@ -74,7 +85,7 @@ const ProductDetail = () => {
   const [supplierCount, setSupplierCount] = useState(0);
 
   useEffect(() => {
-    if (product?.category) {
+    if (!isPrerender && product?.category) {
       const params = new URLSearchParams();
       if (product.name) params.set('productName', product.name);
       fetch(`${API_URL}/products/suppliers/${encodeURIComponent(product.category)}?${params.toString()}`)
@@ -88,9 +99,12 @@ const ProductDetail = () => {
     rfqSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
+  if (id && canonicalId !== id) return <Navigate replace to={{ pathname: `/product/${canonicalId}`, search, hash }} />;
+
   if (!product) {
     return (
       <div className="min-h-screen glass-bg flex items-center justify-center">
+        <SEOHead title="Product not found | RitzYard" noindex />
         <div className="text-center px-4">
           <h2 className="text-xl sm:text-2xl font-bold mb-4">
             Product not found
@@ -171,52 +185,75 @@ const ProductDetail = () => {
   const grades = product.specifications?.grades || defaultSpecs.grades;
 
   const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
+    .filter((p) => p.category === product.category && p.id !== product.id && canonicalProductId(p.id) === p.id)
     .slice(0, 4);
 
+  const quantityFields = (prefix: string) => (
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <Label htmlFor={`${prefix}-quantity`}>Quantity *</Label>
+        <Input id={`${prefix}-quantity`} type="number" min="0.000001" max="1000000000" step="0.000001"
+          value={quantityInput} onChange={(e) => setQuantity(e.target.value)} className="mt-2 glass-morphism" />
+      </div>
+      <div>
+        <Label htmlFor={`${prefix}-unit`}>Unit *</Label>
+        <Select value={unit} onValueChange={setUnit}>
+          <SelectTrigger id={`${prefix}-unit`} className="mt-2 glass-morphism"><SelectValue /></SelectTrigger>
+          <SelectContent>{requestUnits.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+    </div>
+  );
+
   const handleQuickRFQ = async () => {
-    if (!rfqData.name || !rfqData.email || !rfqData.phone) {
+    if (quickSubmitting) return;
+    if (!validQuantity) {
+      toast.error('Enter a positive quantity with up to six decimal places.');
+      return;
+    }
+    if (!rfqData.name || !rfqData.email || !rfqData.phone || !rfqData.location.trim()) {
       toast.error("Please fill all required fields");
       return;
     }
 
+    setQuickSubmitting(true);
     try {
-      const response = await fetch("http://localhost:5000/api/rfqs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerName: rfqData.name,
-          email: rfqData.email,
-          phone: rfqData.phone,
-          company: rfqData.company,
-          items: [{
-            productId: product.id,
-            productName: product.name,
-            category: product.category,
-            brand: selectedBrand || "Any",
-            grade: selectedGrade || "Standard",
-            quantity: quantity,
-          }],
-          totalItems: 1,
-          location: "",
-        }),
+      const response = await submitRFQ({
+        customerName: rfqData.name,
+        email: rfqData.email,
+        phone: rfqData.phone,
+        company: rfqData.company,
+        items: [{
+          productId: product.id,
+          productName: product.name,
+          category: product.category,
+          brand: selectedBrand || "Any",
+          grade: selectedGrade || "Standard",
+          quantity,
+          unit,
+        }],
+        totalItems: 1,
+        location: rfqData.location.trim(),
       });
 
-      if (response.ok) {
+      if (response.success) {
+        recordAcceptedLead('buyer_rfq_accepted');
         toast.success("✅ RFQ submitted! You'll receive updates via WhatsApp");
         setShowRFQModal(false);
-        setRfqData({ name: "", email: "", phone: "", company: "" });
+        setRfqData({ name: "", email: "", phone: "", company: "", location: "" });
       } else {
-        toast.error("Failed to submit RFQ");
+        toast.error(response.message || "Failed to submit RFQ");
       }
     } catch (error) {
       console.error("RFQ submission error:", error);
       toast.error("Error submitting RFQ");
+    } finally {
+      setQuickSubmitting(false);
     }
   };
 
   const handleSubmit = () => {
-    if (!selectedBrand || !selectedGrade || quantity < 1) {
+    if (!selectedBrand || !selectedGrade || !validQuantity) {
       toast.error("Please fill all required fields");
       return;
     }
@@ -227,7 +264,8 @@ const ProductDetail = () => {
       category: categories.find((c) => c.value === product.category)?.label || product.category,
       brand: selectedBrand,
       grade: selectedGrade,
-      quantity: quantity,
+      quantity,
+      unit,
       image: product.image,
     };
 
@@ -244,22 +282,23 @@ const ProductDetail = () => {
   return (
     <>
       <SEOHead
-        title={`${product.name} - Buy Online at Best Price | ritzyard`}
-        description={`${product.description} Available from verified suppliers. Get instant quotes and best prices for ${product.name}. Quality assured with fast delivery across India.`}
-        keywords={`${product.name}, ${product.name} price, ${product.name} online, ${product.category}, construction materials, building materials India, ${product.name} suppliers`}
+        title={`${product.name} | Request a Project Quote | RitzYard`}
+        description={`${product.description} Request a project quote through RitzYard.`}
         canonicalUrl={`https://ritzyard.com/product/${product.id}`}
       />
       <BreadcrumbSchema 
         items={[
           { name: "Home", url: "https://ritzyard.com/" },
           { name: "Products", url: "https://ritzyard.com/products" },
+          ...(procurementCategory ? [{ name: procurementCategory.label, url: `https://ritzyard.com/products/${procurementCategory.slug}` }] : []),
           { name: product.name, url: `https://ritzyard.com/product/${product.id}` }
         ]}
       />
       <ProductSchema
+        url={`https://ritzyard.com/product/${product.id}`}
         name={product.name}
         description={product.description}
-        image={product.image?.startsWith("http") ? product.image : `${window.location.origin}${product.image}`}
+        image={product.image && new URL(product.image, "https://ritzyard.com/").href}
         category={product.category}
         sku={product.id}
       />
@@ -384,37 +423,37 @@ const ProductDetail = () => {
         <div className="flex justify-between py-2 border-b border-border/50">
           <span className="text-muted-foreground">Category</span>
           <Badge className="bg-primary/10 text-primary">
-            {categories.find((c) => c.value === product.category)?.label}
+            {procurementCategory ? <Link className="underline" to={`/products/${procurementCategory.slug}`}>{procurementCategory.label}</Link> : product.category}
           </Badge>
         </div>
         <div className="flex justify-between py-2 border-b border-border/50">
           <span className="text-muted-foreground">Availability</span>
           <span className="text-primary font-medium flex items-center gap-1">
-            <Check className="w-4 h-4" /> {product.specifications?.availability || defaultSpecs.availability}
+            <Check className="w-4 h-4" /> Confirm with your quote
           </span>
         </div>
         <div className="flex justify-between py-2 border-b border-border/50">
           <span className="text-muted-foreground">Quality</span>
           <span className="font-medium flex items-center gap-1">
-            <Award className="w-4 h-4 text-primary" /> {product.specifications?.quality || defaultSpecs.quality}
+            <Award className="w-4 h-4 text-primary" /> Request supporting documentation
           </span>
         </div>
         <div className="flex justify-between py-2 border-b border-border/50">
           <span className="text-muted-foreground">Delivery</span>
           <span className="font-medium flex items-center gap-1">
-            <Truck className="w-4 h-4 text-primary" /> {product.specifications?.delivery || defaultSpecs.delivery}
+            <Truck className="w-4 h-4 text-primary" /> Confirm for your delivery location
           </span>
         </div>
         <div className="flex justify-between py-2 border-b border-border/50">
           <span className="text-muted-foreground">Material Standard</span>
           <span className="font-medium">
-            {product.specifications?.materialStandard || defaultSpecs.materialStandard}
+            {product.specifications?.materialStandard || 'Specify in your request'}
           </span>
         </div>
         <div className="flex justify-between py-2 border-b border-border/50">
           <span className="text-muted-foreground">Packaging</span>
           <span className="font-medium">
-            {product.specifications?.packaging || defaultSpecs.packaging}
+            Confirm with supplier
           </span>
         </div>
        
@@ -460,26 +499,13 @@ const ProductDetail = () => {
           </Select>
         </div>
 
-        <div>
-          <Label htmlFor="quantity">Quantity (Metric Tons) *</Label>
-          <Input
-            id="quantity"
-            type="number"
-            min="1"
-            value={quantity}
-            onChange={(e) => setQuantity(parseInt(e.target.value))}
-            className="mt-2 glass-morphism"
-          />
-          <p className="text-xs text-muted-foreground mt-1">
-            Minimum order quantity: 1 MT
-          </p>
-        </div>
+        {quantityFields('cart')}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Button
             onClick={handleSubmit}
             className="bg-gradient-to-br from-primary to-secondary text-primary-foreground hover:opacity-90 h-11 sm:h-12 text-sm sm:text-base font-semibold"
-            disabled={!selectedBrand || !selectedGrade || quantity < 1}
+            disabled={!selectedBrand || !selectedGrade || !validQuantity}
           >
             <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
             Add to Cart
@@ -488,14 +514,14 @@ const ProductDetail = () => {
             onClick={() => setShowRFQModal(true)}
             variant="outline"
             className="h-11 sm:h-12 text-sm sm:text-base font-semibold"
-            disabled={!selectedBrand || !selectedGrade || quantity < 1}
+            disabled={!selectedBrand || !selectedGrade || !validQuantity}
           >
             <Send className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
             Quick RFQ
           </Button>
         </div>
         <p className="text-xs text-center text-muted-foreground">
-          Get instant quotes from verified suppliers worldwide
+          Request availability, pricing and delivery terms for your project
         </p>
       </div>
     </div>
@@ -504,7 +530,7 @@ const ProductDetail = () => {
 
           {/* Quick RFQ Modal */}
           <Dialog open={showRFQModal} onOpenChange={setShowRFQModal}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
               <DialogHeader>
                 <DialogTitle>Quick RFQ</DialogTitle>
                 <DialogDescription>
@@ -512,6 +538,7 @@ const ProductDetail = () => {
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
+                {quantityFields('quick-rfq')}
                 <div>
                   <Label htmlFor="name">Full Name *</Label>
                   <Input
@@ -553,8 +580,20 @@ const ProductDetail = () => {
                     className="mt-2 glass-morphism"
                   />
                 </div>
+                <div>
+                  <Label htmlFor="quick-rfq-location">Delivery Location *</Label>
+                  <Input
+                    id="quick-rfq-location"
+                    placeholder="City or site location"
+                    value={rfqData.location}
+                    onChange={(e) => setRfqData({ ...rfqData, location: e.target.value })}
+                    className="mt-2 glass-morphism"
+                    required
+                  />
+                </div>
                 <Button
                   onClick={handleQuickRFQ}
+                  disabled={quickSubmitting || !validQuantity}
                   className="w-full bg-gradient-to-br from-primary to-secondary text-primary-foreground hover:opacity-90"
                 >
                   <Send className="w-4 h-4 mr-2" />
@@ -627,7 +666,7 @@ Products
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-gray-900 truncate">{product.name}</p>
-              <p className="text-xs text-muted-foreground">Min. order: 1 MT</p>
+              <p className="text-xs text-muted-foreground">Choose a quantity and unit</p>
             </div>
             <Button
               onClick={scrollToRFQ}

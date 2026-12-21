@@ -705,8 +705,9 @@ While that's outside my main expertise, I'm always happy to chat! For the best a
   return (
     <>
       <SEOHead
-        title="Milo AI - Voice Assistant for Construction Materials | AI Chatbot - ritzyard"
-        description="Meet Milo - India's first AI voice assistant for construction materials. Get instant answers about material prices, specifications, supplier recommendations & procurement guidance. Voice & text support."
+        noindex
+        title="Milo Procurement Assistant | RitzYard"
+        description="Ask Milo how to navigate the RitzYard procurement platform."
         keywords="Milo AI assistant, construction AI chatbot India, voice assistant building materials, AI material pricing, construction chatbot, smart procurement assistant, material specification AI, supplier recommendation AI, construction voice search, AI procurement guide, instant material answers, construction industry AI, building materials AI assistant"
         canonicalUrl="https://ritzyard.com/milo"
       />

@@ -318,8 +318,8 @@ const About = () => {
   return (
     <>
       <SEOHead
-        title="About ritzyard | India's #1 AI Construction Material Procurement Platform"
-        description="ritzyard is revolutionizing India's construction industry with AI-powered procurement. Connecting builders, contractors & enterprises with 500+ verified suppliers across 28 states. Trusted by 1000+ businesses."
+        title="About the RitzYard Procurement Marketplace"
+        description="Learn how RitzYard connects builders, contractors and procurement teams with construction material suppliers in India."
         keywords="about ritzyard, construction material company India, AI procurement startup, building materials platform India, verified suppliers network, construction tech company, B2B construction marketplace, construction industry disruptor, smart procurement solutions, construction supply chain India, material sourcing innovation, construction digitization India"
         canonicalUrl="https://ritzyard.com/about"
       />

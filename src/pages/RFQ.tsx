@@ -12,6 +12,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import FloatingActionButtons from "@/components/FloatingActionButtons";
 import SEOHead from "@/components/SEOHead";
 import { submitRFQ as submitRFQToBackend } from "@/lib/api";
+import { recordAcceptedLead } from "@/lib/leadEvents";
 
 interface RFQItem {
   productId: string;
@@ -20,6 +21,7 @@ interface RFQItem {
   brand: string;
   grade: string;
   quantity: number;
+  unit?: string;
   image?: string;
 }
 
@@ -70,7 +72,8 @@ const RFQ = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerInfo.name || !customerInfo.email || !customerInfo.phone) {
+    if (isSubmitting || showSuccess) return;
+    if (!customerInfo.name || !customerInfo.email || !customerInfo.phone || !customerInfo.location.trim()) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -82,7 +85,7 @@ const RFQ = () => {
       const rfqData = {
         customerName: customerInfo.name,
         company: customerInfo.company,
-        location: customerInfo.location,
+        location: customerInfo.location.trim(),
         email: customerInfo.email,
         phone: customerInfo.phone,
         items: cartItems.map(item => ({
@@ -91,7 +94,8 @@ const RFQ = () => {
           category: item.category,
           brand: item.brand,
           grade: item.grade,
-          quantity: item.quantity
+          quantity: item.quantity,
+          unit: item.unit ?? 'MT'
         })),
         totalItems: cartItems.length
       };
@@ -107,6 +111,8 @@ const RFQ = () => {
         return;
       }
 
+      recordAcceptedLead('buyer_rfq_accepted');
+
       // Capture RFQ number for tracking
       if (backendResponse.rfqNumber) {
         setRfqNumber(backendResponse.rfqNumber);
@@ -116,9 +122,7 @@ const RFQ = () => {
       sessionStorage.removeItem('rfq_cart');
 
       // Show success screen
-      setTimeout(() => {
-        setShowSuccess(true);
-      }, 500);
+      setShowSuccess(true);
     } catch (error) {
       console.error('Error submitting RFQ:', error);
       toast.error("Failed to submit RFQ. Please try again.");
@@ -205,6 +209,7 @@ const RFQ = () => {
   return (
     <>
       <SEOHead
+        noindex
         title="Request for Quotation (RFQ) | Bulk Construction Material Orders - ritzyard"
         description="Submit your RFQ for bulk construction materials. Get competitive quotes for TMT steel, cement, bricks, sand & more from multiple verified suppliers. Best prices guaranteed."
         keywords="construction RFQ India, request for quotation building materials, bulk order construction, competitive material quotes, TMT steel bulk order, cement wholesale RFQ, construction tender quotes, material bidding platform, supplier quotation request, bulk procurement India"
@@ -297,7 +302,7 @@ const RFQ = () => {
                               Grade: {item.grade}
                             </Badge>
                             <Badge className="bg-primary/10 text-primary border-0 text-xs sm:text-sm">
-                              {item.quantity} MT
+                              {item.quantity} {item.unit ?? 'MT'}
                             </Badge>
                           </div>
                         </div>

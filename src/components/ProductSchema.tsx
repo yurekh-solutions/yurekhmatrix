@@ -3,6 +3,7 @@ import { useEffect } from "react";
 interface ProductSchemaProps {
   name: string;
   description: string;
+  url: string;
   image?: string;
   category?: string;
   brand?: string;
@@ -12,9 +13,10 @@ interface ProductSchemaProps {
 const ProductSchema: React.FC<ProductSchemaProps> = ({
   name,
   description,
+  url,
   image = "https://ritzyard.com/ritzlogo.png",
   category = "Construction Materials",
-  brand = "ritzyard",
+  brand,
   sku
 }) => {
   useEffect(() => {
@@ -23,22 +25,11 @@ const ProductSchema: React.FC<ProductSchemaProps> = ({
       "@type": "Product",
       "name": name,
       "description": description,
+      "url": url,
       "image": image,
-      "brand": {
-        "@type": "Brand",
-        "name": brand
-      },
+      ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
       "category": category,
-      "sku": sku,
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "INR",
-        "availability": "https://schema.org/InStock",
-        "seller": {
-          "@type": "Organization",
-          "name": "ritzyard"
-        }
-      }
+      "sku": sku
     };
 
     let script = document.querySelector('script[data-product-schema="true"]');
@@ -57,7 +48,7 @@ const ProductSchema: React.FC<ProductSchemaProps> = ({
         existingScript.remove();
       }
     };
-  }, [name, description, image, category, brand, sku]);
+  }, [name, description, url, image, category, brand, sku]);
 
   return null;
 };

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 interface SEOHeadProps {
   title?: string;
@@ -26,16 +27,17 @@ const ensureMeta = (attr: "name" | "property", key: string): HTMLMetaElement => 
 };
 
 const SEOHead: React.FC<SEOHeadProps> = ({
-  title = "ritzyard - AI-Powered Construction Material Procurement India",
-  description = "India's AI-powered procurement platform for construction materials. Get instant quotes from 500+ verified suppliers for TMT steel, cement, bricks & more.",
-  keywords = "ritzyard, construction materials India, TMT steel price, cement suppliers, building materials online, verified suppliers, AI procurement, bulk construction materials, steel bars wholesale, cement bags delivery",
-  canonicalUrl,
+  title = "RitzYard | Construction Material Procurement",
+  description = "Browse the RitzYard material catalog and submit a procurement request for your project.",
+  canonicalUrl: suppliedCanonical,
   ogImage = DEFAULT_OG_IMAGE,
   ogType = "website",
   noindex = false,
   structuredData,
 }) => {
-  const structuredDataJson = structuredData ? JSON.stringify(structuredData) : "";
+  const { pathname } = useLocation();
+  const canonicalUrl = noindex ? undefined : suppliedCanonical || `${SITE_URL}${pathname.replace(/\/+$/, "") || "/"}`;
+  const structuredDataJson = structuredData ? JSON.stringify(structuredData).replace(/</g, "\\u003c") : "";
 
   useEffect(() => {
     // Title
@@ -44,7 +46,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({
     // Core meta tags
     ensureMeta("name", "title").setAttribute("content", title);
     ensureMeta("name", "description").setAttribute("content", description);
-    ensureMeta("name", "keywords").setAttribute("content", keywords);
+    document.head.querySelector('meta[name="keywords"]')?.remove();
     ensureMeta("name", "robots").setAttribute(
       "content",
       noindex
@@ -61,6 +63,8 @@ const SEOHead: React.FC<SEOHeadProps> = ({
         document.head.appendChild(canonical);
       }
       canonical.setAttribute("href", canonicalUrl);
+    } else {
+      document.head.querySelector('link[rel="canonical"]')?.remove();
     }
 
     // Open Graph
@@ -69,6 +73,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({
     ensureMeta("property", "og:type").setAttribute("content", ogType);
     if (ogImage) ensureMeta("property", "og:image").setAttribute("content", ogImage);
     if (canonicalUrl) ensureMeta("property", "og:url").setAttribute("content", canonicalUrl);
+    else document.head.querySelector('meta[property="og:url"]')?.remove();
 
     // Twitter
     ensureMeta("name", "twitter:card").setAttribute("content", "summary_large_image");
@@ -76,6 +81,7 @@ const SEOHead: React.FC<SEOHeadProps> = ({
     ensureMeta("name", "twitter:description").setAttribute("content", description);
     if (ogImage) ensureMeta("name", "twitter:image").setAttribute("content", ogImage);
     if (canonicalUrl) ensureMeta("name", "twitter:url").setAttribute("content", canonicalUrl);
+    else document.head.querySelector('meta[name="twitter:url"]')?.remove();
 
     // Page-level structured data
     const existing = document.head.querySelector('script[type="application/ld+json"][data-seo="page"]');
@@ -91,7 +97,8 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       // Drop stale schema when navigating to a page without one
       existing.remove();
     }
-  }, [title, description, keywords, canonicalUrl, ogImage, ogType, noindex, structuredDataJson]);
+    document.head.dataset.seoReady = pathname;
+  }, [title, description, pathname, canonicalUrl, ogImage, ogType, noindex, structuredDataJson]);
 
   // Cleanup page schema on unmount
   useEffect(() => {

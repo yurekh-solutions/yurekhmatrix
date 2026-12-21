@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Search, Eye, Plus, ArrowDown, Package, Shield, Zap, Award } from "lucide-react";
 import { products, categories } from "@/data/products";
+import { canonicalProductId, procurementCategories } from "@/data/procurementCategories";
 import heroImage from "@/assets/hero-construction.jpg";
 import ScrollToTop from "@/components/ScrollToTop";
 import ProductNotFoundForm from "@/components/ProductNotFoundForm";
@@ -42,19 +43,9 @@ const Products = () => {
     }
   }, [searchParams]);
 
-  // Shuffle function to randomize array
-  const shuffleArray = <T,>(array: T[]): T[] => {
-    const shuffled = [...array];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled;
-  };
-
   // Filter products based on search and category
   const filteredProducts = useMemo(() => {
-    let filtered = products.filter((product) => {
+    return products.filter((product) => {
       const matchesSearch =
         product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -63,15 +54,8 @@ const Products = () => {
       const matchesCategory =
         selectedCategory === "all" || product.category === selectedCategory;
 
-      return matchesSearch && matchesCategory;
+      return matchesSearch && matchesCategory && canonicalProductId(product.id) === product.id;
     });
-
-    // Shuffle products when showing all categories to get a good mix
-    if (selectedCategory === "all" && !searchQuery) {
-      filtered = shuffleArray(filtered);
-    }
-
-    return filtered;
   }, [searchQuery, selectedCategory]);
 
   // Pagination
@@ -112,9 +96,8 @@ const Products = () => {
   return (
     <>
       <SEOHead
-        title="Construction Materials Catalog | TMT Steel, Cement, Bricks, Sand - ritzyard"
-        description="Browse 1000+ construction materials at best prices. TMT steel bars Fe500 Fe550, OPC PPC cement, red bricks, AAC blocks, river sand, M sand, aggregates, tiles, plywood from 500+ verified suppliers across India."
-        keywords="construction materials catalog India, TMT steel bars online, TMT Fe500 price, TMT Fe550 rate, cement price per bag today, OPC cement rate, PPC cement wholesale, red bricks price per 1000, AAC blocks cost, fly ash bricks, river sand rate, M sand price per unit, stone aggregates suppliers, 20mm aggregates, construction tiles online, ceramic tiles wholesale, vitrified tiles price, plywood sheets price, marine plywood cost, BWR plywood, MS pipes price, MS angles rate, steel channels, binding wire price, construction hardware India"
+        title="Construction Materials Catalog for Project Buyers | RitzYard"
+        description="Browse mild steel, stainless steel, construction and electrical materials. Choose products for an RFQ or submit a custom material inquiry."
         canonicalUrl="https://ritzyard.com/products"
       />
       <BreadcrumbSchema 
@@ -149,7 +132,7 @@ const Products = () => {
         <div className="text-center px-4 py-12 sm:py-16 lg:py-20 relative z-10">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white   mb-4 sm:mb-6 animate-slide-up-fade">
-              Our Products
+              Construction Material Catalog
             </h1>
             <p className="text-base sm:text-lg md:text-xl lg:text-2xl mt-6 sm:mt-8 lg:mt-10 text-white/90 mb-6 sm:mb-8 max-w-3xl mx-auto animate-slide-up-fade animation-delay-200">
               Discover our collection of premium construction materials crafted with excellence
@@ -189,9 +172,13 @@ const Products = () => {
               Order Ferrous and Non-Ferrous Commodities
             </h2>
             <p className="text-muted-foreground text-lg">
-              Add any commodity you want to enquire about and get instant quotations
+              Browse by material or select products for your request for quotation.
             </p>
           </div>
+
+          <nav aria-label="Procurement categories" className="mb-6 flex flex-wrap justify-center gap-4">
+            {procurementCategories.map((item) => <Link key={item.slug} className="rounded-full border bg-card px-4 py-2 font-medium hover:underline" to={`/products/${item.slug}`}>{item.label}</Link>)}
+          </nav>
 
           {/* Search and Filter */}
         <div className="glass-card p-5 mb-8">

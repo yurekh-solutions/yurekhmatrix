@@ -64,6 +64,7 @@ import Testimonials from "@/components/Testimonials";
 import FAQ from "@/components/FAQQ";
 
 import SEOHead from "@/components/SEOHead";
+import { canonicalProductId, procurementCategories } from "@/data/procurementCategories";
 import LiveAnalytics from "@/components/LiveAnalytics";
 import ProcurementFeatures from "@/components/ProcurementFeatures ";
 import Section from "./Section";
@@ -259,48 +260,12 @@ const Index = () => {
     return () => clearInterval(imageInterval);
   }, [bannerImages.length]);
 
-  // SEO structured data (mirrors the Organization node in index.html)
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": "https://ritzyard.com/#organization",
-    "name": "ritzyard",
-    "description": "AI-powered construction material procurement platform",
-    "url": "https://ritzyard.com",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://ritzyard.com/ritzlogo.png"
-    },
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+91-9559262525",
-      "contactType": "customer service",
-      "email": "support@ritzyard.ai",
-      "availableLanguage": ["English", "Hindi"]
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "01 RR DM Road, Vakola Bridge, Santacruz",
-      "addressLocality": "Mumbai",
-      "addressRegion": "Maharashtra",
-      "postalCode": "400055",
-      "addressCountry": "IN"
-    },
-    "sameAs": [
-      "https://linkedin.com/company/ritzyard",
-      "https://twitter.com/ritzyard",
-      "https://www.facebook.com/ritzyard"
-    ]
-  };
-
   return (
     <>
       <SEOHead
-        title="ritzyard | AI-Powered Construction Material Procurement Platform India"
-        description="ritzyard is India's #1 AI-powered construction material procurement platform. Get instant quotes from 500+ verified suppliers for TMT steel, cement, bricks, sand & aggregates. 98% on-time delivery across 28 states. Save up to 15% on bulk orders."
-        keywords="ritzyard, construction materials India, TMT steel bars price today, cement rate per bag, building materials online India, construction material suppliers near me, TMT bars Fe500 Fe550 price, OPC PPC cement wholesale, AAC blocks manufacturers, red bricks rate, river sand M sand price, construction aggregates suppliers, steel rods wholesale India, cement bags bulk order, verified construction suppliers, AI procurement platform, instant material quotes, construction material delivery, B2B construction marketplace, building materials wholesale, infrastructure materials India, real estate construction supplies, bulk construction materials order, material sourcing platform India"
+        title="B2B Construction Material Procurement in India | RitzYard"
+        description="Source steel, building materials and electrical supplies for projects in India. Browse the RitzYard catalog or submit a material inquiry for a quote."
         canonicalUrl="https://ritzyard.com/"
-        structuredData={structuredData}
       />
       <div className="min-h-screen bg-[#f4f0ec]">
         <Navbar />
@@ -331,10 +296,10 @@ const Index = () => {
           <div className="container mx-auto mt-40 px-4 sm:px-6 lg:px-8">
             {/* Section Header */}
             <div className="text-center mb-6 sm:mb-8">
-              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-3">
-                Explore a Wide Range of <span className="text-white">Categories</span>
-              </h2>
-              <p className="text-sm sm:text-base text-white/90 max-w-2xl mx-auto">Find the right materials for your project from our extensive catalog</p>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2 sm:mb-3">
+                B2B construction material procurement in India
+              </h1>
+              <p className="text-sm sm:text-base text-white/90 max-w-2xl mx-auto">Browse project materials or <Link to="/inquiry" className="underline">request a quote</Link> for your specifications and delivery location.</p>
             </div>
 
             {/* Search Bar */}
@@ -361,7 +326,7 @@ const Index = () => {
                       {searchResults.map((product) => (
                         <Link
                           key={product.id}
-                          to={`/product/${product.id}`}
+                          to={`/product/${canonicalProductId(product.id)}`}
                           onClick={() => { setShowSuggestions(false); setSearchQuery(''); }}
                           className="flex items-center gap-3 px-4 py-3 hover:bg-[#c15738]/5 border-b border-gray-50 last:border-0 transition-colors group"
                         >
@@ -781,36 +746,36 @@ const Index = () => {
           label: "Smart Deal Flow",
           title: "Supplier Matching",
           description:
-            "AI-powered supplier matching that connects you with the best vendors based on your requirements and performance.",
-          metric: "2X",
-          metricLabel: "Faster Procurement",
+            "Send the material and delivery requirements so RitzYard can match the request to relevant suppliers.",
+          metric: "Materials",
+          metricLabel: "Match by requirements",
         },
         {
           icon: BarChart3,
           label: "Market Intelligence",
-          title: "Price Intelligence",
+          title: "Quote Comparison",
           description:
-            "Real-time market analysis and price optimization to ensure you get the best deals across all material categories.",
-          metric: "15%",
-          metricLabel: "Cost Savings",
+            "Compare the grade, unit price, taxes, and freight in each supplier quote before deciding.",
+          metric: "Quotes",
+          metricLabel: "Compare like for like",
         },
         {
           icon: Shield,
           label: "Risk Management",
-          title: "Quality Assurance",
+          title: "Quality Requirements",
           description:
-            "Comprehensive supplier verification and quality monitoring to minimize risks and ensure consistent material standards.",
-          metric: "99.8%",
-          metricLabel: "Quality Guarantee",
+            "Request applicable standards, test reports, and certificates for the offered material.",
+          metric: "Specs",
+          metricLabel: "Confirm with the supplier",
         },
         {
           icon: Zap,
           label: "Supply Chain Intelligence",
-          title: "Real-time Tracking",
+          title: "Inquiry Tracking",
           description:
-            "Complete visibility into your supply chain with real-time tracking, automated alerts, and predictive analytics.",
-          metric: "24/7",
-          metricLabel: "Live Monitoring",
+            "Use your inquiry reference to check for updates after submitting your request.",
+          metric: "Status",
+          metricLabel: "Track submitted inquiries",
         },
       ].map((offering, index) => (
         <div key={index} className="group perspective-[1000px]">
@@ -871,7 +836,7 @@ const Index = () => {
               </h2>
               <div className="w-16 sm:w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto mb-4"></div>
               <p className="text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto px-4">
-                Premium construction materials from verified suppliers with instant quotes and real-time tracking
+                Explore project materials and request a quote with your requirements
               </p>
             </div>
 
@@ -940,7 +905,7 @@ const Index = () => {
               </h2>
       <div className="w-32 h-1 bg-gradient-primary mx-auto rounded-full mb-6" />
       <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-        Join our network of verified suppliers and grow your business with reliable partnerships across India.
+        Apply to supply materials and respond to relevant procurement inquiries in India.
       </p>
     </div>
 
@@ -1058,6 +1023,11 @@ const Index = () => {
         </section>
 
       <ScrollToTop />
+        <section className="mx-auto max-w-6xl px-4 py-8">
+          <h2 className="mb-4 text-2xl font-semibold">Browse procurement categories</h2>
+          <ul className="flex flex-wrap gap-4">{procurementCategories.map((item) => <li key={item.slug}><Link className="underline" to={`/products/${item.slug}`}>{item.label}</Link></li>)}</ul>
+          <p className="mt-4">Supply construction materials? <a className="underline" href="https://ritzyardseller.com/">Visit the supplier portal</a>.</p>
+        </section>
         <Footer />
       </div>
     </>

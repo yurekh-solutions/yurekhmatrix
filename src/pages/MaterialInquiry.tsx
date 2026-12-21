@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { procurementCategories } from "@/data/procurementCategories";
+import { recordAcceptedLead } from "@/lib/leadEvents";
+import { requestUnits, validRequestQuantity } from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -71,6 +74,8 @@ const MATERIAL_OPTIONS = [
 
 const MaterialInquiry = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const category = procurementCategories.find((item) => item.slug === searchParams.get("category"));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [inquiryNumber, setInquiryNumber] = useState('');
@@ -83,6 +88,7 @@ const MaterialInquiry = () => {
     material: "",
     customMaterial: "",
     quantity: "",
+    unit: "",
     specifications: "",
   });
 
@@ -95,6 +101,12 @@ const MaterialInquiry = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || showSuccess) return;
+    const quantity = Number(formData.quantity);
+    if (!validRequestQuantity(quantity) || !requestUnits.includes(formData.unit)) {
+      toast.error('Enter a positive quantity with up to six decimal places and select a unit.');
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -114,8 +126,8 @@ const MaterialInquiry = () => {
           category: 'Construction',
           grade: '',
           specification: formData.specifications || '',
-          quantity: parseFloat(formData.quantity.replace(/[^0-9.]/g, '')) || 0,
-          unit: 'units',
+          quantity,
+          unit: formData.unit,
           targetPrice: undefined,
         }],
         deliveryLocation: formData.location,
@@ -145,17 +157,19 @@ const MaterialInquiry = () => {
         }
 
         const data = await response.json();
+        clearTimeout(timeoutId);
 
-        if (data.success) {
-        setInquiryNumber(data.data.inquiryNumber);
-        toast.success('Material inquiry submitted successfully!');
+        if (data.success === true) {
+          setInquiryNumber(data.data.inquiryNumber);
+          recordAcceptedLead('buyer_material_inquiry_accepted');
+          toast.success('Material inquiry submitted successfully!');
 
-        // Show success animation — the backend already handles
-        // admin notification, supplier routing, and the buyer
-        // confirmation email, so no client-side WhatsApp popup
-        // is needed.
-        setShowSuccess(true);
-        setIsSubmitting(false);
+          // Show success animation — the backend already handles
+          // admin notification, supplier routing, and the buyer
+          // confirmation email, so no client-side WhatsApp popup
+          // is needed.
+          setShowSuccess(true);
+          setIsSubmitting(false);
         } else {
           throw new Error(data.message || 'Submission failed');
         }
@@ -183,15 +197,18 @@ const MaterialInquiry = () => {
   return (
     <>
       <SEOHead
-        title="Get Instant Quotes for Construction Materials | Material Inquiry - ritzyard"
-        description="Submit your construction material inquiry and get instant quotes from verified suppliers. Request quotes for TMT steel, cement, bricks, sand, tiles, plywood, pipes & more. Free quotation within 24 hours."
-        keywords="construction material inquiry, get material quotes online, TMT steel quotation, cement price quote, bulk material order India, construction supplier quotes, building material RFQ, request for quotation construction, instant material pricing, wholesale construction quotes, project material estimation, construction cost calculator, bulk order inquiry, material procurement request, free construction quotes India"
+        title="Request Quotes for Construction Materials | RitzYard"
+        description="Submit a material inquiry for your project in India. Tell RitzYard what you need, the quantity, specifications and delivery location."
         canonicalUrl="https://ritzyard.com/inquiry"
       />
 
       <div className="min-h-screen bg-[#f4f0ec]">
         <Navbar />
         <ScrollToTop />
+
+        {category && <aside className="mx-auto max-w-4xl px-4 pt-6 text-sm text-muted-foreground">
+          Sourcing {category.label.toLowerCase()}? Include the item, grade or dimensions, quantity and delivery requirements below.
+        </aside>}
 
         {/* Success Animation Overlay */}
         {showSuccess && (
@@ -338,14 +355,13 @@ const MaterialInquiry = () => {
                 Material Inquiry
               </Badge>
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6">
-                Get Instant{" "}
+                Request Material{" "}
                 <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                   Quotations
                 </span>
               </h1>
               <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed px-4">
-                Submit your material requirements and our team will connect with you within an hour
-                with competitive quotes from verified suppliers.
+                Share the material, specifications, quantity and delivery location so RitzYard can review your request and connect you with relevant suppliers.
               </p>
             </div>
 
@@ -485,7 +501,7 @@ const MaterialInquiry = () => {
                           }
                           required
                         >
-                          <SelectTrigger className="h-11 sm:h-12 border-primary/20 focus:border-primary">
+                          <SelectTrigger id="material" className="h-11 sm:h-12 border-primary/20 focus:border-primary">
                             <SelectValue placeholder="Choose material type" />
                           </SelectTrigger>
                           <SelectContent>
@@ -531,7 +547,7 @@ const MaterialInquiry = () => {
                         </div>
                       )}
 
-                      <div className="space-y-2 md:col-span-2">
+                      <div className="space-y-2">
                         <Label htmlFor="quantity" className="text-sm font-medium">
                           Quantity Required *
                         </Label>
@@ -540,10 +556,21 @@ const MaterialInquiry = () => {
                           name="quantity"
                           value={formData.quantity}
                           onChange={handleInputChange}
-                          placeholder="e.g., 100 MT, 500 sq ft, 10,000 pieces"
+                          type="number"
+                          min="0.000001"
+                          max="1000000000"
+                          step="0.000001"
+                          placeholder="e.g., 100"
                           required
                           className="h-11 sm:h-12 border-primary/20 focus:border-primary"
                         />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="inquiry-unit" className="text-sm font-medium">Unit *</Label>
+                        <Select value={formData.unit} required onValueChange={(unit) => setFormData((prev) => ({ ...prev, unit }))}>
+                          <SelectTrigger id="inquiry-unit" className="h-11 sm:h-12 border-primary/20"><SelectValue placeholder="Select a unit" /></SelectTrigger>
+                          <SelectContent>{requestUnits.map((unit) => <SelectItem key={unit} value={unit}>{unit}</SelectItem>)}</SelectContent>
+                        </Select>
                       </div>
 
                       <div className="space-y-2 md:col-span-2">

@@ -68,7 +68,7 @@ const FAQs = () => {
       faqs: [
         {
           question: "Are there any platform fees for buyers?",
-          answer: "Basic platform access is free for buyers. We charge a small transaction fee only on successful orders, which is transparently displayed before checkout."
+          answer: "Buyers can browse the catalog and submit a material inquiry. Confirm order pricing, delivery terms, and any applicable charges with the team before proceeding."
         },
         {
           question: "How does price optimization work?",

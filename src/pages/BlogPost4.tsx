@@ -86,6 +86,7 @@ const BlogPost4 = () => {
             </p>
 
             <h2 className="text-2xl font-bold mb-4">Pre-Procurement Quality Planning</h2>
+            <p className="mb-4">Use the RitzYard guides for <Link className="text-primary underline" to="/products/mild-steel">mild steel</Link>, <Link className="text-primary underline" to="/products/stainless-steel">stainless steel</Link>, and <Link className="text-primary underline" to="/products/electrical-materials">electrical materials</Link> to identify the grades, dimensions, or ratings to specify before comparing quotes.</p>
             
             <h3 className="text-xl font-semibold mb-3">Specification Development</h3>
             <p className="mb-4">

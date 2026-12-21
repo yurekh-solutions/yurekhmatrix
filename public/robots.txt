@@ -3,16 +3,7 @@
 User-agent: *
 Allow: /
 
-# Private / transactional pages - do not crawl
-Disallow: /dashboard
-Disallow: /my-orders
-Disallow: /track
-Disallow: /track-inquiry
-Disallow: /chat/
-Disallow: /login
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /admin
+# App shells return noindex. Leave them crawlable so search engines can see it.
 Disallow: /api/
 
 Sitemap: https://ritzyard.com/sitemap.xml

@@ -170,6 +170,7 @@ const BlogPost5 = () => {
             </p>
 
             <h2 className="text-2xl font-bold mb-4">Best Practices for Sustainable Sourcing</h2>
+            <p className="mb-4">When requesting quotes for <Link className="text-primary underline" to="/products/construction-materials">construction materials</Link>, state any recycled-content or sourcing requirements and ask suppliers which documents can substantiate their claims.</p>
             
             <h3 className="text-xl font-semibold mb-3">Lifecycle Assessment</h3>
             <p className="mb-4">

@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { I18nextProvider } from "react-i18next";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import i18n from "./i18n/config";
@@ -43,6 +43,21 @@ import GoogleTranslateWidget from "./components/GoogleTranslateWidget";
 import FirstVisitLanguageModal from "./components/FirstVisitLanguageModal";
 import WhatsAppContact from "./components/WhatsAppContact";
 import { applyTranslation } from "./lib/translationUtils";
+import SEOHead from "./components/SEOHead";
+import ProcurementCategory from "./pages/ProcurementCategory";
+import { procurementCategories } from "./data/procurementCategories";
+import { isPrerender } from "./lib/leadEvents";
+
+function InquiryAlias() {
+  const { search, hash } = useLocation();
+  return <Navigate replace to={{ pathname: "/inquiry", search, hash }} />;
+}
+
+function PrivateRouteSEO() {
+  const { pathname } = useLocation();
+  return /^\/(?:my-orders|track\/[^/]+|track-inquiry|chat\/[^/]+|login|forgot-password|reset-password|dashboard)\/?$/i.test(pathname)
+    ? <SEOHead title="Buyer account and tracking | RitzYard" noindex /> : null;
+}
 
 const queryClient = new QueryClient();
 
@@ -67,16 +82,18 @@ const App = () => {
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <GoogleTranslateWidget />
-          <FirstVisitLanguageModal onLanguageSelect={handleLanguageSelect} />
+          {!isPrerender && <GoogleTranslateWidget />}
+          {!isPrerender && <FirstVisitLanguageModal onLanguageSelect={handleLanguageSelect} />}
           <WhatsAppContact />
           <BrowserRouter>
             {/* ✅ Correct placement for ScrollToTop */}
             <ScrollToTop />
+            <PrivateRouteSEO />
 
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/products" element={<Products />} />
+              {procurementCategories.map((category) => <Route key={category.slug} path={`/products/${category.slug}`} element={<ProcurementCategory category={category} />} />)}
               <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
@@ -95,8 +112,8 @@ const App = () => {
               <Route path="/careers" element={<Careers />} />
               <Route path="/rfq" element={<RFQ />} />
               <Route path="/inquiry" element={<MaterialInquiry />} />
-              <Route path="/material-inquiry" element={<MaterialInquiry />} />
-              <Route path="/get-quote" element={<MaterialInquiry />} />
+              <Route path="/material-inquiry" element={<InquiryAlias />} />
+              <Route path="/get-quote" element={<InquiryAlias />} />
               <Route path="/milo" element={<MiloAI />} />
               <Route path="/milo-guide" element={<MiloGuideHub />} />
               <Route path="/my-orders" element={<MyOrders />} />

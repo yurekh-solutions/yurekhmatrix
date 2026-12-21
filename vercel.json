@@ -1,11 +1,23 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/product/10", "destination": "/product/featured-1", "permanent": true },
+    { "source": "/material-inquiry", "destination": "/inquiry", "permanent": true },
+    { "source": "/get-quote", "destination": "/inquiry", "permanent": true }
+  ],
   "env": {
     "VITE_API_URL": "https://backendmatrix-ritzyard.onrender.com/api",
     "VITE_GOOGLE_CLIENT_ID": "506720237614-9hn4m9qaivm1k5mloidcb3676a820e1f.apps.googleusercontent.com"
   },
   "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [{ "type": "host", "value": "^ritzyard\\.com$" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
     {
       "source": "/(.*)",
       "headers": [
@@ -81,9 +93,8 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/:path*",
-      "destination": "/index.html"
-    }
+    { "source": "/:route(dashboard|my-orders|track-inquiry|login|forgot-password|reset-password|rfq|milo)", "destination": "/spa-shell" },
+    { "source": "/track/:orderId", "destination": "/spa-shell" },
+    { "source": "/chat/:inquiryId", "destination": "/spa-shell" }
   ]
 }
