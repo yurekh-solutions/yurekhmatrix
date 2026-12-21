@@ -25,7 +25,7 @@ const getApiUrl = (): string => {
 
 const API_BASE_URL = getApiUrl();
 
-const waitForApiReady = async (): Promise<boolean> => {
+export const waitForApiReady = async (): Promise<boolean> => {
   const deadline = Date.now() + 60000;
   while (true) {
     const remaining = deadline - Date.now();

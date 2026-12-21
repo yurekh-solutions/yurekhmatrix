@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { waitForApiReady } from '@/lib/api';
 
 // Get API URL (matches AuthContext.getApiUrl)
 const getApiUrl = () => {
@@ -88,6 +89,9 @@ const ResetPassword = () => {
     setLoading(true);
 
     try {
+      if (!(await waitForApiReady())) {
+        throw new Error('The service is temporarily unavailable. Please try again shortly.');
+      }
       const response = await fetch(`${API_URL}/auth/user/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -116,7 +120,9 @@ const ResetPassword = () => {
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to reset password',
+        description: error?.message && error.message !== 'Failed to fetch'
+          ? error.message
+          : 'Could not reach the server. Please try again shortly.',
         variant: 'destructive',
       });
     } finally {
@@ -180,7 +186,7 @@ const ResetPassword = () => {
               Create New Password
             </h2>
             <p className="text-muted-foreground text-sm">
-              Enter a new password for your RitzYard buyer account.
+              Enter a new password for your RitzYard  account.
             </p>
           </div>
 
