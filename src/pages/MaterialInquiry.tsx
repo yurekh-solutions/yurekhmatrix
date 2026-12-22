@@ -123,7 +123,9 @@ const MaterialInquiry = () => {
         phone: formData.phone,
         materials: [{
           materialName: materialName,
-          category: 'Construction',
+          // Send the category code so it matches what suppliers list their
+          // products under; fall back to the general building category.
+          category: category?.category || 'Construction',
           grade: '',
           specification: formData.specifications || '',
           quantity,
