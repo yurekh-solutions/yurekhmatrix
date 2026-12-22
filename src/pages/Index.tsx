@@ -778,13 +778,13 @@ const Index = () => {
           metricLabel: "Track submitted inquiries",
         },
       ].map((offering, index) => (
-        <div key={index} className="group perspective-[1000px]">
-          <Card className="relative p-5 sm:p-6 border-0 bg-gradient-to-br from-white via-white to-primary/5 backdrop-blur-md overflow-hidden rounded-2xl shadow-md transform transition-transform duration-700 group-hover:rotate-y-[8deg] group-hover:-translate-y-1 text-center">
+        <div key={index} className="group perspective-[1000px] h-full">
+          <Card className="relative h-full flex flex-col p-5 sm:p-6 border-0 bg-gradient-to-br from-white via-white to-primary/5 backdrop-blur-md overflow-hidden rounded-2xl shadow-md transform transition-transform duration-700 group-hover:rotate-y-[8deg] group-hover:-translate-y-1 text-center">
             {/* Gradient lines (appear on hover) */}
             <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             <div className="absolute top-0 bottom-0 right-0 w-1 bg-gradient-to-b from-primary to-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
-            <div className="space-y-3 sm:space-y-4 relative z-10">
+            <div className="flex flex-1 flex-col gap-3 sm:gap-4 relative z-10">
               {/* Icon */}
               <div className="w-16 h-16 bg-gradient-to-r from-[#c15738] to-[#5c2d23] rounded-2xl flex items-center justify-center mb-6 mx-auto shadow-inner">
                 <offering.icon className="h-8 w-8 text-white" />
@@ -805,7 +805,7 @@ const Index = () => {
                 {offering.description}
               </p>
 
-              <div className="pt-3 sm:pt-4 border-t border-border">
+              <div className="pt-3 sm:pt-4 border-t border-border mt-auto">
                 <div className="text-2xl sm:text-3xl font-bold text-gradient bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                   {offering.metric}
                 </div>
