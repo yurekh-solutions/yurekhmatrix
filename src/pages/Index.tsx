@@ -28,7 +28,6 @@ import {
   Headphones,
   Play,
   Eye,
-Sparkles ,
   CheckCircle,
   Timer,
   DollarSign,
@@ -439,7 +438,6 @@ const Index = () => {
     {/* Section Header */}
     <div className="text-center mb-8 sm:mb-12 md:mb-16 animate-slide-up">
       <Badge className="mb-4 bg-primary/10 text-primary border-0">
-        <Sparkles className="w-4 h-4 mr-2 inline" />
         Smart Recommendations
       </Badge>
       <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-[#c15738] to-[#5c2d23] bg-clip-text text-transparent">
@@ -457,9 +455,6 @@ const Index = () => {
       {/* Left Side - AI Recommended */}
       <div>
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-r from-[#c15738] to-[#5c2d23] rounded-lg flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
           <div>
             <h3 className="text-xl font-bold text-gray-900">AI Recommended</h3>
             <p className="text-sm text-gray-600">Personalized for you</p>
@@ -594,9 +589,6 @@ const Index = () => {
             <div className="mb-12">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-r from-[#c15738] to-[#5c2d23] rounded-full flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-white" />
-                  </div>
                   <h3 className="text-xl sm:text-2xl font-bold text-gray-900">New Arrivals</h3>
                 </div>
                 <Link to="/products" className="text-[#c15738] hover:text-[#5c2d23] text-sm font-semibold flex items-center gap-1 hover:underline">

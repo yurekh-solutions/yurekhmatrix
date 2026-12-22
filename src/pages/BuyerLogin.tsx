@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Eye, EyeOff, Loader2, ShieldCheck, User, Mail, Phone, Building2,
-  Lock, Check, X, ArrowRight, Sparkles, MessageSquare, Package,
+  Lock, Check, X, ArrowRight, MessageSquare, Package,
   TrendingUp, Globe, ChevronLeft, AlertCircle, Star,
 } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
@@ -75,7 +75,6 @@ const MarketingPanel = () => {
         {/* Hero copy */}
         <div className="max-w-md">
           <div className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-[11px] font-semibold mb-4">
-            <Sparkles className="w-3 h-3 text-white" />
             For Buyers
           </div>
           <h1 className="text-3xl xl:text-4xl font-semibold leading-[1.15] tracking-tight">

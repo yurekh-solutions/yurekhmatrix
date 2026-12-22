@@ -80,7 +80,6 @@ const MiloGuideHub = () => {
           <Card key={key} className="border-2 border-purple-200">
             <CardHeader className="bg-gradient-to-r from-purple-50 to-blue-50">
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-purple-600" />
                 {section.title}
               </CardTitle>
               {section.description && (

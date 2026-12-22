@@ -11,7 +11,7 @@ import {
   X, RefreshCw, User, LayoutDashboard, Settings,
   Phone, Building2, Mail, Edit2, ChevronRight,
   FileText, BarChart3, Calendar, Save, ArrowLeft,
-  Search, PlusCircle, Sparkles,
+  Search, PlusCircle,
 } from 'lucide-react';
 
 const TC = '#c1482b'; // terracotta accent color
@@ -497,7 +497,6 @@ const BuyerDashboard = () => {
                 {user?.name}
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                <Sparkles className="w-3 h-3 text-amber-500" />
                 Welcome back to your procurement dashboard
               </p>
             </div>

@@ -46,7 +46,6 @@ import {
   Users,
   ArrowRight,
   Mic,
-  Sparkles,
   Building,
   Star,
   FileText
@@ -202,7 +201,7 @@ const About = () => {
       value: 40,
       label: "Tech Innovations",
       description: "Advancing digital transformation",
-      icon: Sparkles,
+      icon: Lightbulb,
       prefix: "",
       suffix: "+"
     },
@@ -336,7 +335,6 @@ const About = () => {
         <main className="flex-grow flex flex-col items-center max-w-7xl mx-auto w-full mt-10">
           {/* Badge */}
           <Badge className="mt-12 sm:mt-16 mb-4 sm:mb-6 flex items-center w-fit space-x-2 border-2 border-primary/30 bg-primary/10 text-primary text-xs sm:text-sm rounded-full px-4 sm:px-5 pr-2 py-2  transition-all duration-300 group">
-            <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-primary animate-pulse" />
             <span className="font-medium">About 
             </span>
              <span className="   notranslate">
@@ -430,7 +428,6 @@ const About = () => {
       {/* Left Column */}
       <div className="space-y-6 md:space-y-8 animate-slide-up mt-12 sm:mt-20 md:mt-0">
         <Badge className="flex items-center w-fit bg-primary/10 text-primary border-primary/30 px-4 md:px-6 py-1.5 md:py-2 text-xs sm:text-sm">
-          <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-primary animate-pulse mr-2" />
           Next-Gen Procurement Platform
         </Badge>
 

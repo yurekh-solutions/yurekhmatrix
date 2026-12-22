@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  Cpu,
   Zap,
   Shield,
   TrendingUp,
@@ -35,7 +35,7 @@ const CarouselCards = () => {
       description:
         "Leverage advanced AI to find the best suppliers and materials instantly. Our machine learning algorithms analyze thousands of options to match your exact requirements.",
       image: aiSourcingImg,
-      icon: Sparkles,
+      icon: Cpu,
       stats: [
         { label: "Faster Sourcing", value: "10x" },
         { label: "Cost Savings", value: "30%" },

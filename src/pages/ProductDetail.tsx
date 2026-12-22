@@ -26,7 +26,6 @@ import {
 import {
   ArrowLeft,
   ShoppingCart,
-  Sparkles,
   Check,
   Package,
   Award,
@@ -403,7 +402,7 @@ const ProductDetail = () => {
             key={idx}
             className="flex items-start gap-2 p-3 rounded-lg bg-accent/50 border border-border/50 text-sm"
           >
-            <Sparkles className="w-5 h-5 text-primary mt-0.5" />
+            <Check className="w-5 h-5 text-primary mt-0.5" />
             {feature}
           </div>
         ))}
