@@ -64,7 +64,7 @@ import Testimonials from "@/components/Testimonials";
 import FAQ from "@/components/FAQQ";
 
 import SEOHead from "@/components/SEOHead";
-import { canonicalProductId, procurementCategories } from "@/data/procurementCategories";
+import { canonicalProductId } from "@/data/procurementCategories";
 import LiveAnalytics from "@/components/LiveAnalytics";
 import ProcurementFeatures from "@/components/ProcurementFeatures ";
 import Section from "./Section";
@@ -1023,11 +1023,6 @@ const Index = () => {
         </section>
 
       <ScrollToTop />
-        <section className="mx-auto max-w-6xl px-4 py-8">
-          <h2 className="mb-4 text-2xl font-semibold">Browse procurement categories</h2>
-          <ul className="flex flex-wrap gap-4">{procurementCategories.map((item) => <li key={item.slug}><Link className="underline" to={`/products/${item.slug}`}>{item.label}</Link></li>)}</ul>
-          <p className="mt-4">Supply construction materials? <a className="underline" href="https://ritzyardseller.com/">Visit the supplier portal</a>.</p>
-        </section>
         <Footer />
       </div>
     </>
