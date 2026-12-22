@@ -1,0 +1,35 @@
+name: Keep Backend Warm (buyer schedule)
+
+# Staggered copy of the backend keep-alive that lives in the buyer portal
+# repo, so the warm windows overlap with the backend workflows. See
+# backendmatrix/.github/workflows/keep-alive.yml for the loop design.
+on:
+  schedule:
+    - cron: '47 3,9,15,21 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: backend-keep-warm-buyer
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Hold backend warm
+        run: |
+          end=$((SECONDS + 20400))
+          while [ "$SECONDS" -lt "$end" ]; do
+            ts=$(date -u +%H:%M:%S)
+            response=$(curl -sS -w '\n%{http_code}' --max-time 100 \
+              https://backendmatrix-ritzyard.onrender.com/api/health) || true
+            code=$(printf '%s\n' "$response" | tail -n 1)
+            json=$(printf '%s\n' "$response" | sed '$d')
+            if printf '%s' "$json" | grep -q '"success":true' && ! printf '%s' "$json" | grep -q '"ready":false'; then
+              echo "$ts awake (HTTP $code)"
+            else
+              echo "$ts not ready (HTTP $code)"
+            fi
+            sleep 240
+          done
