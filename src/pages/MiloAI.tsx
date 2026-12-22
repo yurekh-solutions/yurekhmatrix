@@ -452,7 +452,7 @@ const MiloAI = () => {
     
     // RFQ/Quote queries
     if (lowerMessage.includes('quote') || lowerMessage.includes('quotation') || lowerMessage.includes('rfq') || lowerMessage.includes('कोटेशन')) {
-      return "📋 **Get Instant Quotes!**\n\nI can create an RFQ for you right now! Just tell me:\n\n1️⃣ **Material Type:** (cement, steel, bricks, etc.)\n2️⃣ **Quantity:** (with unit - bags, kg, pieces)\n3️⃣ **Location:** (city/state for delivery)\n4️⃣ **Timeline:** (when do you need it?)\n\n✨ **Benefits:**\n• Get 3-5 competitive quotes\n• Within 2 hours response\n• Best prices guaranteed\n\nJust provide the details and I'll handle the rest!";
+      return "📋 **Get Instant Quotes!**\n\nI can create an RFQ for you right now! Just tell me:\n\n1️⃣ **Material Type:** (cement, steel, bricks, etc.)\n2️⃣ **Quantity:** (with unit - bags, kg, pieces)\n3️⃣ **Location:** (city/state for delivery)\n4️⃣ **Timeline:** (when do you need it?)\n\n**Benefits:**\n• Get 3-5 competitive quotes\n• Within 2 hours response\n• Best prices guaranteed\n\nJust provide the details and I'll handle the rest!";
     }
     
     // Delivery queries
@@ -788,7 +788,7 @@ While that's outside my main expertise, I'm always happy to chat! For the best a
                     ? (language === "en-IN" ? '🔊 Milo is speaking...' : '🔊 मिलो बोल रहा है...') 
                     : isProcessing 
                     ? (language === "en-IN" ? '💭 Thinking...' : '💭 सोच रहा है...') 
-                    : (language === "en-IN" ? '✨ Ready to help' : '✨ मदद के लिए तैयार')
+                    : (language === "en-IN" ? 'Ready to help' : 'मदद के लिए तैयार')
                   }
                 </Badge>
                 {soundEnabled && (

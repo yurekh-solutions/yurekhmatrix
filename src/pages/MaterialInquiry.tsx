@@ -516,7 +516,7 @@ const MaterialInquiry = () => {
                             <div className="border-t border-border my-2" />
                             <SelectItem value="other">
                               <div className="flex items-center gap-2">
-                                <span>✨</span>
+                                <span>📦</span>
                                 <span>Other (Specify below)</span>
                               </div>
                             </SelectItem>
